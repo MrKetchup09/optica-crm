@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Configuracion del Sistema{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-cog me-2"></i>Configuracion del Sistema</h1>
+</div>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="form-card">
+      <div class="form-section-title"><i class="fas fa-building me-2"></i>Datos de la Empresa</div>
+      <div class="mb-3"><label class="form-label fw-semibold">Nombre de la Empresa *</label>{{ form.company_name }}</div>
+      <div class="mb-3"><label class="form-label fw-semibold">Razon Social</label>{{ form.legal_name }}</div>
+      <div class="mb-3"><label class="form-label fw-semibold">RUC / NIT</label>{{ form.ruc }}</div>
+      <div class="mb-3"><label class="form-label fw-semibold">Direccion</label>{{ form.address }}</div>
+      <div class="mb-3"><label class="form-label fw-semibold">Telefono</label>{{ form.phone }}</div>
+      <div class="mb-3"><label class="form-label fw-semibold">Correo</label>{{ form.email }}</div>
+      <div class="mb-3"><label class="form-label fw-semibold">Sitio Web</label>{{ form.website }}</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="form-card mb-3">
+      <div class="form-section-title"><i class="fas fa-palette me-2"></i>Identidad Visual</div>
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="form-label fw-semibold">Logo Principal</label>{{ form.logo }}
+          {% if form.instance.logo %}<img src="{{ form.instance.logo.url }}" height="40" class="mt-2 d-block" alt="Logo">{% endif %}
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">Logo Impresion</label>{{ form.logo_print }}
+          {% if form.instance.logo_print %}<img src="{{ form.instance.logo_print.url }}" height="40" class="mt-2 d-block" alt="Logo Print">{% endif %}
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">Favicon</label>{{ form.favicon }}
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">Imagen Login</label>{{ form.login_image }}
+          {% if form.instance.login_image %}<img src="{{ form.instance.login_image.url }}" height="40" class="mt-2 d-block" alt="Login img">{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="form-section-title"><i class="fas fa-swatchbook me-2"></i>Colores del Tema</div>
+      <div class="row g-3">
+        <div class="col-4">
+          <label class="form-label fw-semibold">Color Primario</label>
+          {{ form.primary_color }}
+          <div class="mt-1 p-2 rounded text-white text-center small fw-bold" id="preview_primary" style="background:{{ form.instance.primary_color }};">Primario</div>
+        </div>
+        <div class="col-4">
+          <label class="form-label fw-semibold">Color Secundario</label>
+          {{ form.secondary_color }}
+          <div class="mt-1 p-2 rounded text-white text-center small fw-bold" id="preview_secondary" style="background:{{ form.instance.secondary_color }};">Secundario</div>
+        </div>
+        <div class="col-4">
+          <label class="form-label fw-semibold">Color Acento</label>
+          {{ form.accent_color }}
+          <div class="mt-1 p-2 rounded text-white text-center small fw-bold" id="preview_accent" style="background:{{ form.instance.accent_color }};">Acento</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mt-4">
+  <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save me-2"></i>Guardar Configuracion</button>
+</div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('id_primary_color').addEventListener('input', function(){ document.getElementById('preview_primary').style.background = this.value; });
+document.getElementById('id_secondary_color').addEventListener('input', function(){ document.getElementById('preview_secondary').style.background = this.value; });
+document.getElementById('id_accent_color').addEventListener('input', function(){ document.getElementById('preview_accent').style.background = this.value; });
+</script>
+{% endblock %}

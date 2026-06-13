@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Nueva Transferencia{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-exchange-alt me-2"></i>Nueva Transferencia</h1>
+  <p class="text-muted mb-0 small">Origen: <strong>{{ branch.name }}</strong></p></div>
+  <a href="{% url 'inventory:transfer_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+</div>
+<div class="form-card" style="max-width:500px;">
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="mb-3"><label class="form-label fw-semibold">Producto *</label>{{ form.product }}</div>
+    <div class="mb-3"><label class="form-label fw-semibold">Sucursal Destino *</label>{{ form.destination_branch }}</div>
+    <div class="mb-3"><label class="form-label fw-semibold">Cantidad *</label>{{ form.quantity }}</div>
+    <div class="mb-4"><label class="form-label fw-semibold">Notas</label>{{ form.notes }}</div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Solicitar Transferencia</button>
+      <a href="{% url 'inventory:transfer_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

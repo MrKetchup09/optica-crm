@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Venta {{ sale.sale_number }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-receipt me-2"></i>{{ sale.sale_number }}</h1>
+  <p class="text-muted mb-0 small">{{ sale.created_at|date:"d/m/Y H:i" }} &mdash; {{ sale.branch.name }}</p></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'sales:sale_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+    {% if sale.status == 'completed' %}
+      {% if not sale.invoice %}<a href="{% url 'billing:generate_invoice' sale.pk %}" class="btn btn-success"><i class="fas fa-file-invoice me-2"></i>Generar Factura</a>
+      {% else %}<a href="{% url 'billing:invoice_pdf' sale.invoice.pk %}" class="btn btn-primary" target="_blank"><i class="fas fa-file-pdf me-2"></i>Ver Factura PDF</a>{% endif %}
+    {% endif %}
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="form-card">
+      <div class="form-section-title">Datos</div>
+      <dl class="row mb-0">
+        <dt class="col-6 small">Cliente:</dt><dd class="col-6">{{ sale.customer.get_full_name }}</dd>
+        <dt class="col-6 small">Vendedor:</dt><dd class="col-6">{{ sale.seller.get_full_name }}</dd>
+        <dt class="col-6 small">Pago:</dt><dd class="col-6">{{ sale.get_payment_method_display }}</dd>
+        <dt class="col-6 small">Estado:</dt><dd class="col-6"><span class="badge bg-{% if sale.status == 'completed' %}success{% elif sale.status == 'cancelled' %}danger{% else %}warning{% endif %}">{{ sale.get_status_display }}</span></dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="form-card">
+      <div class="form-section-title">Productos</div>
+      <table class="table table-sm">
+        <thead><tr><th>Producto</th><th class="text-end">Cant</th><th class="text-end">P.Unit</th><th class="text-end">Desc%</th><th class="text-end">IVA%</th><th class="text-end">Total</th></tr></thead>
+        <tbody>{% for item in sale.items.all %}<tr>
+          <td>{{ item.product.name }}</td>
+          <td class="text-end">{{ item.quantity }}</td>
+          <td class="text-end">${{ item.unit_price|floatformat:2 }}</td>
+          <td class="text-end">{{ item.discount_pct }}%</td>
+          <td class="text-end">{{ item.tax_rate }}%</td>
+          <td class="text-end fw-bold">${{ item.total_with_tax|floatformat:2 }}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
+      <div class="text-end border-top pt-2">
+        <div class="small text-muted">Subtotal: ${{ sale.subtotal|floatformat:2 }}</div>
+        {% if sale.discount > 0 %}<div class="small text-danger">Descuento: -${{ sale.discount|floatformat:2 }}</div>{% endif %}
+        <div class="small text-muted">IVA: ${{ sale.tax|floatformat:2 }}</div>
+        <div class="fs-5 fw-bold text-success">TOTAL: ${{ sale.total|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

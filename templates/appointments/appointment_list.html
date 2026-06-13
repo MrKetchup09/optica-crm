@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Citas{% endblock %}
+{% block extra_css %}
+<style>
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-header-cell{background:var(--color-primary,#2c3e50);color:#fff;text-align:center;padding:8px 4px;font-size:.75rem;font-weight:700;border-radius:4px;}
+.cal-day{background:#fff;border-radius:6px;padding:6px;min-height:90px;border:1px solid #e9ecef;font-size:.78rem;}
+.cal-day.today{border-color:#3498db;border-width:2px;}
+.cal-day.other-month{background:#f8f9fa;opacity:.6;}
+.cal-day-num{font-weight:700;color:#636e72;margin-bottom:4px;}
+.cal-event{background:#3498db;color:#fff;padding:2px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+.cal-event.pending{background:#f39c12;}
+.cal-event.confirmed{background:#27ae60;}
+.cal-event.attended{background:#2980b9;}
+.cal-event.cancelled{background:#e74c3c;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-calendar-alt me-2"></i>Agenda de Citas</h1>
+  <a href="{% url 'appointments:appointment_create' %}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Nueva Cita</a>
+</div>
+<div class="row g-3">
+  <!-- Calendar -->
+  <div class="col-md-9">
+    <div class="form-card">
+      <div id="calendarContainer">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <button class="btn btn-outline-secondary btn-sm" id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+          <h5 class="mb-0 fw-bold" id="calendarTitle"></h5>
+          <button class="btn btn-outline-secondary btn-sm" id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="cal-grid mb-2">
+          <div class="cal-header-cell">LUN</div><div class="cal-header-cell">MAR</div>
+          <div class="cal-header-cell">MIE</div><div class="cal-header-cell">JUE</div>
+          <div class="cal-header-cell">VIE</div><div class="cal-header-cell">SAB</div>
+          <div class="cal-header-cell">DOM</div>
+        </div>
+        <div class="cal-grid" id="calendarDays"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Today list -->
+  <div class="col-md-3">
+    <div class="crm-table">
+      <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Proximas Citas</h6></div>
+      <div id="upcomingList" class="p-2">
+        {% for appt in appointments|slice:":15" %}
+        <div class="p-2 border-bottom">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="fw-semibold" style="font-size:.85rem;">{{ appt.customer.get_full_name }}</div>
+              <small class="text-muted">{{ appt.date }} {{ appt.time|time:"H:i" }}</small>
+            </div>
+            <span class="badge bg-{% if appt.status == 'confirmed' %}success{% elif appt.status == 'attended' %}primary{% elif appt.status == 'cancelled' %}danger{% else %}warning{% endif %}">{{ appt.get_status_display }}</span>
+          </div>
+          <div class="mt-1">
+            <a href="{% url 'appointments:appointment_update' appt.pk %}" class="btn btn-sm btn-outline-secondary py-0" style="font-size:.75rem;">Editar</a>
+            <form method="post" action="{% url 'appointments:appointment_status' appt.pk %}" class="d-inline">
+              {% csrf_token %}
+              <select name="status" class="form-select form-select-sm d-inline" style="width:auto;font-size:.75rem;" onchange="this.form.submit()">
+                <option value="">Cambiar estado</option>
+                <option value="confirmed">Confirmar</option>
+                <option value="attended">Atendida</option>
+                <option value="cancelled">Cancelar</option>
+              </select>
+            </form>
+          </div>
+        </div>
+        {% empty %}<p class="text-muted text-center py-3 mb-0 small">Sin citas</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const appointments = [{% for a in appointments %}
+  {id:{{a.pk}},date:'{{a.date|date:"Y-m-d"}}',time:'{{a.time|time:"H:i"}}',title:'{{a.customer.get_full_name|escapejs}}',status:'{{a.status}}',reason:'{{a.reason|escapejs}}'},
+{% endfor %}];
+
+let currentDate = new Date();
+
+function renderCalendar(date){
+  const year = date.getFullYear(), month = date.getMonth();
+  const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('calendarTitle').textContent = months[month] + ' ' + year;
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month+1, 0);
+  let startDow = firstDay.getDay(); // 0=Sun
+  startDow = startDow === 0 ? 6 : startDow - 1; // Mon=0
+  const grid = document.getElementById('calendarDays');
+  grid.innerHTML = '';
+  const today = new Date(); today.setHours(0,0,0,0);
+  let day = new Date(firstDay);
+  day.setDate(day.getDate() - startDow);
+  for(let w=0;w<6;w++){
+    for(let d=0;d<7;d++){
+      const cell = document.createElement('div');
+      cell.className = 'cal-day';
+      const isToday = day.getTime()===today.getTime();
+      const isOther = day.getMonth()!==month;
+      if(isToday) cell.classList.add('today');
+      if(isOther) cell.classList.add('other-month');
+      const dateStr = day.toISOString().slice(0,10);
+      const dayAppts = appointments.filter(a=>a.date===dateStr);
+      cell.innerHTML = `<div class="cal-day-num">${day.getDate()}</div>`;
+      dayAppts.forEach(a=>{
+        cell.innerHTML += `<div class="cal-event ${a.status}" onclick="window.location='/citas/${a.id}/editar/'" title="${a.reason||'Consulta'}">${a.time} ${a.title.split(' ')[0]}</div>`;
+      });
+      grid.appendChild(cell);
+      day.setDate(day.getDate()+1);
+    }
+    if(day > lastDay && w>=3) break;
+  }
+}
+
+document.getElementById('prevMonth').onclick = ()=>{ currentDate.setMonth(currentDate.getMonth()-1); renderCalendar(currentDate); };
+document.getElementById('nextMonth').onclick = ()=>{ currentDate.setMonth(currentDate.getMonth()+1); renderCalendar(currentDate); };
+renderCalendar(currentDate);
+</script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-box-open me-2"></i>Productos</h1></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'inventory:stock_adjust' %}" class="btn btn-outline-warning"><i class="fas fa-sliders-h me-2"></i>Ajuste Stock</a>
+    <a href="{% url 'inventory:product_create' %}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Nuevo Producto</a>
+  </div>
+</div>
+<div class="crm-table">
+  <div class="p-3"><form class="d-flex gap-2" method="get"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por nombre, codigo, marca..." style="max-width:350px;"><button class="btn btn-outline-primary" type="submit"><i class="fas fa-search"></i></button></form></div>
+  <div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>Codigo</th><th>Producto</th><th>Tipo</th><th>Marca</th><th>P.Venta</th><th>Min.Stock</th><th>Acciones</th></tr></thead>
+    <tbody>{% for p in products %}<tr>
+      <td><code>{{ p.code }}</code></td>
+      <td>
+        <div class="fw-semibold">{{ p.name }}</div>
+        {% if p.category %}<small class="text-muted">{{ p.category }}</small>{% endif %}
+      </td>
+      <td><span class="badge bg-{% if p.product_type == 'frames' %}primary{% elif p.product_type == 'lenses' %}info{% else %}secondary{% endif %}">{{ p.get_product_type_display }}</span></td>
+      <td>{{ p.brand|default:"-" }}</td>
+      <td class="fw-bold">${{ p.sale_price|floatformat:2 }}</td>
+      <td>{{ p.min_stock }}</td>
+      <td>
+        <a href="{% url 'inventory:product_update' p.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
+      </td>
+    </tr>{% empty %}<tr><td colspan="7" class="text-center py-4 text-muted">Sin productos registrados</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

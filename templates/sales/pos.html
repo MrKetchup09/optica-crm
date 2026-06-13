@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block title %}Punto de Venta{% endblock %}
+{% block extra_css %}
+<style>
+.pos-wrapper{display:grid;grid-template-columns:1fr 400px;gap:16px;height:calc(100vh - 100px);}
+.pos-left{display:flex;flex-direction:column;gap:12px;overflow:hidden;}
+.pos-right{display:flex;flex-direction:column;background:#fff;border-radius:12px;padding:16px;overflow:hidden;}
+.product-search-results{flex:1;overflow-y:auto;}
+.product-item{border:1px solid #e9ecef;border-radius:8px;padding:10px 14px;cursor:pointer;transition:all .15s;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.product-item:hover{border-color:#3498db;background:#f0f7ff;transform:translateX(2px);}
+.cart-items{flex:1;overflow-y:auto;margin-bottom:12px;}
+.cart-item{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #f1f3f4;}
+.cart-item .qty-input{width:60px;text-align:center;}
+.cart-totals{border-top:2px solid #2c3e50;padding-top:12px;}
+.customer-badge{background:#e3f2fd;border:1px solid #90caf9;border-radius:8px;padding:8px 12px;font-size:.85rem;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="page-title mb-0"><i class="fas fa-cash-register me-2"></i>Punto de Venta &mdash; {{ branch.name }}</h1>
+  <a href="{% url 'sales:sale_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-list me-2"></i>Historial</a>
+</div>
+
+<div class="pos-wrapper">
+  <!-- LEFT: productos -->
+  <div class="pos-left">
+    <!-- Customer -->
+    <div style="background:#fff;border-radius:12px;padding:14px;">
+      <div class="d-flex gap-2 align-items-center">
+        <div class="flex-grow-1">
+          <input type="text" id="customerSearch" class="form-control" placeholder="Buscar cliente por nombre o cedula...">
+        </div>
+        <button class="btn btn-outline-primary btn-sm" onclick="newCustomerModal()"><i class="fas fa-user-plus"></i></button>
+      </div>
+      <div id="customerResults" class="mt-1" style="display:none;position:absolute;z-index:100;background:#fff;border:1px solid #ddd;border-radius:8px;width:400px;max-height:200px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.15);"></div>
+      <div id="selectedCustomer" class="mt-2" style="display:none;"></div>
+    </div>
+    <!-- Product search -->
+    <div style="background:#fff;border-radius:12px;padding:14px;flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <input type="text" id="productSearch" class="form-control mb-3" placeholder="Buscar producto por nombre o codigo...">
+      <div class="product-search-results" id="productResults">
+        {% for p in products %}
+        <div class="product-item" onclick="addToCart({{ p.pk }}, '{{ p.code }}', '{{ p.name|escapejs }}', {{ p.sale_price }}, {{ p.tax_rate }})">
+          <div>
+            <div class="fw-semibold" style="font-size:.9rem;">{{ p.name }}</div>
+            <small class="text-muted">{{ p.code }} &bull; {{ p.get_product_type_display }}{% if p.brand %} &bull; {{ p.brand }}{% endif %}</small>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold text-success">${{ p.sale_price }}</div>
+            <small class="text-muted">IVA {{ p.tax_rate }}%</small>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: cart -->
+  <div class="pos-right">
+    <h6 class="fw-bold mb-3"><i class="fas fa-shopping-basket me-2 text-primary"></i>Carrito</h6>
+    <div class="cart-items" id="cartItems">
+      <p class="text-muted text-center py-4" id="emptyCart"><i class="fas fa-shopping-cart d-block mb-2" style="font-size:2rem;opacity:.3;"></i>Agrega productos al carrito</p>
+    </div>
+    <div class="cart-totals">
+      <div class="d-flex justify-content-between small text-muted mb-1"><span>Subtotal:</span><span id="cartSubtotal">$0.00</span></div>
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <label class="small text-muted">Descuento ($):</label>
+        <input type="number" id="discountInput" class="form-control form-control-sm text-end" style="width:100px;" value="0" min="0" step="0.01" oninput="recalculate()">
+      </div>
+      <div class="d-flex justify-content-between small text-muted mb-1"><span>IVA:</span><span id="cartTax">$0.00</span></div>
+      <div class="d-flex justify-content-between fw-bold fs-5 text-success mb-3"><span>TOTAL:</span><span id="cartTotal">$0.00</span></div>
+      <div class="mb-3">
+        <select id="paymentMethod" class="form-select form-select-sm">
+          <option value="cash">Efectivo</option>
+          <option value="card">Tarjeta</option>
+          <option value="transfer">Transferencia</option>
+        </select>
+      </div>
+      <button onclick="processSale()" class="btn btn-success w-100 py-2 fw-bold" id="btnSell" disabled>
+        <i class="fas fa-check-circle me-2"></i>Confirmar Venta
+      </button>
+      <button onclick="clearCart()" class="btn btn-outline-danger w-100 mt-2 btn-sm">
+        <i class="fas fa-trash me-2"></i>Limpiar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="saleModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center py-4">
+        <i class="fas fa-check-circle text-success" style="font-size:4rem;"></i>
+        <h4 class="mt-3 fw-bold">Venta Completada</h4>
+        <p class="text-muted" id="saleModalMsg"></p>
+        <div class="d-flex gap-2 justify-content-center mt-3">
+          <button class="btn btn-success" onclick="generateInvoice()"><i class="fas fa-file-invoice me-2"></i>Generar Factura</button>
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal" onclick="resetPOS()">Nueva Venta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let cart = [];
+let selectedCustomer = null;
+let lastSaleId = null;
+
+// Customer search
+let custTimeout;
+document.getElementById('customerSearch').addEventListener('input', function(){
+  clearTimeout(custTimeout);
+  const q = this.value.trim();
+  if(q.length < 2){ document.getElementById('customerResults').style.display='none'; return; }
+  custTimeout = setTimeout(()=>{
+    fetch(`/ventas/api/clientes/?q=${encodeURIComponent(q)}`)
+      .then(r=>r.json()).then(data=>{
+        const res = document.getElementById('customerResults');
+        res.innerHTML = data.results.map(c=>`<div class="p-2 border-bottom" style="cursor:pointer;" onclick="selectCustomer(${c.id},'${c.text.replace(/'/g,"\'")}','${c.phone||''}')"><strong>${c.text}</strong><br><small>${c.phone||''}</small></div>`).join('') || '<div class="p-2 text-muted">Sin resultados</div>';
+        res.style.display='block';
+      });
+  }, 300);
+});
+
+function selectCustomer(id, name, phone){
+  selectedCustomer = {id, name};
+  document.getElementById('customerSearch').value = name;
+  document.getElementById('customerResults').style.display='none';
+  document.getElementById('selectedCustomer').innerHTML = `<div class="customer-badge"><i class="fas fa-user-check text-success me-2"></i><strong>${name}</strong>${phone?' &bull; '+phone:''}</div>`;
+  document.getElementById('selectedCustomer').style.display='block';
+  checkCanSell();
+}
+
+// Product search
+document.getElementById('productSearch').addEventListener('input', function(){
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.product-item').forEach(el=>{
+    el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+// Cart
+function addToCart(id, code, name, price, taxRate){
+  const existing = cart.find(i=>i.id===id);
+  if(existing){ existing.qty++; }
+  else { cart.push({id, code, name, price:parseFloat(price), taxRate:parseFloat(taxRate), qty:1, disc:0}); }
+  renderCart();
+}
+
+function renderCart(){
+  const container = document.getElementById('cartItems');
+  const empty = document.getElementById('emptyCart');
+  if(cart.length === 0){
+    empty.style.display='block';
+    container.innerHTML=''; container.appendChild(empty);
+    recalculate(); checkCanSell(); return;
+  }
+  empty.style.display='none';
+  container.innerHTML = cart.map((item,i)=>`
+    <div class="cart-item">
+      <div class="flex-grow-1">
+        <div style="font-size:.85rem;font-weight:600;">${item.name}</div>
+        <small class="text-muted">$${item.price.toFixed(2)} +IVA ${item.taxRate}%</small>
+      </div>
+      <div class="d-flex align-items-center gap-1">
+        <button class="btn btn-outline-secondary btn-sm px-2 py-0" onclick="changeQty(${i},-1)">-</button>
+        <input type="number" class="form-control form-control-sm qty-input" value="${item.qty}" min="1" onchange="setQty(${i},this.value)">
+        <button class="btn btn-outline-secondary btn-sm px-2 py-0" onclick="changeQty(${i},1)">+</button>
+        <button class="btn btn-outline-danger btn-sm px-2 py-0" onclick="removeItem(${i})"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="text-end ms-2" style="min-width:70px;">
+        <strong class="text-success">$${(item.price * item.qty * (1 + item.taxRate/100)).toFixed(2)}</strong>
+      </div>
+    </div>`).join('');
+  recalculate();
+  checkCanSell();
+}
+
+function changeQty(i, delta){ cart[i].qty = Math.max(1, cart[i].qty + delta); renderCart(); }
+function setQty(i, val){ cart[i].qty = Math.max(1, parseInt(val)||1); renderCart(); }
+function removeItem(i){ cart.splice(i,1); renderCart(); }
+function clearCart(){ cart=[]; selectedCustomer=null; document.getElementById('customerSearch').value=''; document.getElementById('selectedCustomer').style.display='none'; renderCart(); }
+
+function recalculate(){
+  let sub=0, tax=0;
+  cart.forEach(i=>{ sub += i.price*i.qty; tax += i.price*i.qty*(i.taxRate/100); });
+  const disc = parseFloat(document.getElementById('discountInput').value)||0;
+  document.getElementById('cartSubtotal').textContent = '$'+sub.toFixed(2);
+  document.getElementById('cartTax').textContent = '$'+tax.toFixed(2);
+  document.getElementById('cartTotal').textContent = '$'+(sub+tax-disc).toFixed(2);
+}
+
+function checkCanSell(){
+  document.getElementById('btnSell').disabled = !(cart.length>0 && selectedCustomer);
+}
+
+function processSale(){
+  if(!selectedCustomer){ alert('Seleccione un cliente'); return; }
+  if(cart.length===0){ alert('Agregue productos'); return; }
+  const btn = document.getElementById('btnSell');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin me-2"></i>Procesando...';
+  const payload = {
+    customer_id: selectedCustomer.id,
+    payment_method: document.getElementById('paymentMethod').value,
+    discount: parseFloat(document.getElementById('discountInput').value)||0,
+    items: cart.map(i=>({product_id:i.id, quantity:i.qty, discount_pct:i.disc||0}))
+  };
+  fetch('/ventas/crear/', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1]||''},
+    body: JSON.stringify(payload)
+  }).then(r=>r.json()).then(data=>{
+    if(data.success){
+      lastSaleId = data.sale_id;
+      document.getElementById('saleModalMsg').textContent = `Venta ${data.sale_number} registrada correctamente.`;
+      new bootstrap.Modal(document.getElementById('saleModal')).show();
+    } else {
+      alert('Error: '+data.error);
+      btn.disabled=false; btn.innerHTML='<i class="fas fa-check-circle me-2"></i>Confirmar Venta';
+    }
+  }).catch(e=>{ alert('Error de conexion'); btn.disabled=false; btn.innerHTML='<i class="fas fa-check-circle me-2"></i>Confirmar Venta'; });
+}
+
+function generateInvoice(){
+  if(lastSaleId) window.location.href='/facturacion/generar/'+lastSaleId+'/';
+}
+
+function resetPOS(){ clearCart(); lastSaleId=null; }
+
+document.getElementById('productSearch').focus();
+</script>
+{% endblock %}

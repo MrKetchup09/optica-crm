@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Reporte de Ventas{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-chart-bar me-2"></i>Reporte de Ventas</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'reports:inventory' %}" class="btn btn-outline-secondary"><i class="fas fa-box me-2"></i>Inventario</a>
+    <a href="{{ request.get_full_path }}&export=excel" class="btn btn-success"><i class="fas fa-file-excel me-2"></i>Exportar Excel</a>
+  </div>
+</div>
+<div class="form-card mb-3">
+  <form class="row g-2 align-items-end" method="get">
+    <div class="col-auto"><label class="form-label fw-semibold mb-1">Desde</label><input type="date" name="from" value="{{ date_from }}" class="form-control form-control-sm"></div>
+    <div class="col-auto"><label class="form-label fw-semibold mb-1">Hasta</label><input type="date" name="to" value="{{ date_to }}" class="form-control form-control-sm"></div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-filter me-2"></i>Filtrar</button></div>
+  </form>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Total Ventas</div>
+      <div class="stat-value text-success">${{ total|floatformat:2 }}</div>
+      <small class="text-muted">{{ sales|length }} transacciones</small>
+    </div>
+  </div>
+</div>
+<div class="crm-table">
+  <div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>N Venta</th><th>Fecha</th><th>Cliente</th><th>Sucursal</th><th>Vendedor</th><th>Subtotal</th><th>IVA</th><th>Total</th><th>Pago</th></tr></thead>
+    <tbody>{% for s in sales %}<tr>
+      <td><a href="{% url 'sales:sale_detail' s.pk %}" class="text-decoration-none fw-semibold">{{ s.sale_number }}</a></td>
+      <td><small>{{ s.created_at|date:"d/m/Y H:i" }}</small></td>
+      <td>{{ s.customer.get_full_name }}</td>
+      <td><small>{{ s.branch.name }}</small></td>
+      <td><small>{{ s.seller.get_full_name }}</small></td>
+      <td>${{ s.subtotal|floatformat:2 }}</td>
+      <td>${{ s.tax|floatformat:2 }}</td>
+      <td class="fw-bold text-success">${{ s.total|floatformat:2 }}</td>
+      <td><small>{{ s.get_payment_method_display }}</small></td>
+    </tr>{% empty %}<tr><td colspan="9" class="text-center py-4 text-muted">Sin ventas en el periodo</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

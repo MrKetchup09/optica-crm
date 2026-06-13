@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ title }}</h1>
+  <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+</div>
+<div class="form-card" style="max-width:600px;">
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label fw-semibold">Nombre *</label>{{ form.first_name }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Apellido *</label>{{ form.last_name }}</div>
+      <div class="col-12"><label class="form-label fw-semibold">Correo *</label>{{ form.email }}</div>
+      {% if form.password1 %}
+      <div class="col-md-6"><label class="form-label fw-semibold">Contrasena *</label>{{ form.password1 }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Confirmar *</label>{{ form.password2 }}</div>
+      {% endif %}
+      <div class="col-md-6"><label class="form-label fw-semibold">Rol</label>{{ form.role }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Sucursal</label>{{ form.branch }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Telefono</label>{{ form.phone }}</div>
+      <div class="col-md-6 d-flex align-items-end pb-1"><div class="form-check">{{ form.is_active }}<label class="form-check-label fw-semibold ms-2">Activo</label></div></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar</button>
+      <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

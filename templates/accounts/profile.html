@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Mi Perfil{% endblock %}
+{% block content %}
+<div class="page-header"><h1 class="page-title"><i class="fas fa-id-card me-2"></i>Mi Perfil</h1></div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="form-card text-center">
+      <div class="mb-3"><span class="display-1 text-primary"><i class="fas fa-user-circle"></i></span></div>
+      <h5 class="fw-bold">{{ request.user.get_full_name }}</h5>
+      <span class="badge bg-primary">{{ request.user.get_role_display }}</span>
+      {% if request.user.branch %}<p class="text-muted mt-2 mb-0 small"><i class="fas fa-building me-1"></i>{{ request.user.branch.name }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="form-card">
+      <h6 class="form-section-title">Cambiar Contrasena</h6>
+      <form method="post" novalidate>{% csrf_token %}
+        <div class="mb-3"><label class="form-label fw-semibold">Contrasena Actual</label>{{ form.current_password }}</div>
+        <div class="mb-3"><label class="form-label fw-semibold">Nueva Contrasena</label>{{ form.new_password }}</div>
+        <div class="mb-4"><label class="form-label fw-semibold">Confirmar Contrasena</label>{{ form.confirm_password }}</div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-key me-2"></i>Actualizar Contrasena</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

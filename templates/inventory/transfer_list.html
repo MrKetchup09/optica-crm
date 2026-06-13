@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Transferencias{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-exchange-alt me-2"></i>Transferencias</h1>
+  <a href="{% url 'inventory:transfer_create' %}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Nueva Transferencia</a>
+</div>
+<div class="crm-table">
+  <div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>Fecha</th><th>Producto</th><th>Origen</th><th>Destino</th><th>Cantidad</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>{% for t in transfers %}<tr>
+      <td><small>{{ t.created_at|date:"d/m/Y" }}</small></td>
+      <td><strong>{{ t.product.name }}</strong></td>
+      <td>{{ t.origin_branch.name }}</td><td>{{ t.destination_branch.name }}</td>
+      <td>{{ t.quantity }}</td>
+      <td><span class="badge bg-{% if t.status == 'received' %}success{% elif t.status == 'cancelled' %}danger{% elif t.status == 'sent' %}info{% elif t.status == 'approved' %}primary{% else %}warning{% endif %}">{{ t.get_status_display }}</span></td>
+      <td>
+        {% if t.status == 'pending' %}<a href="{% url 'inventory:transfer_action' t.pk 'approve' %}" class="btn btn-sm btn-outline-primary">Aprobar</a>{% endif %}
+        {% if t.status == 'approved' %}<a href="{% url 'inventory:transfer_action' t.pk 'send' %}" class="btn btn-sm btn-outline-info">Enviar</a>{% endif %}
+        {% if t.status == 'sent' %}<a href="{% url 'inventory:transfer_action' t.pk 'receive' %}" class="btn btn-sm btn-outline-success">Recibir</a>{% endif %}
+        {% if t.status in 'pending,approved' %}<a href="{% url 'inventory:transfer_action' t.pk 'cancel' %}" class="btn btn-sm btn-outline-danger ms-1" onclick="return confirm('Cancelar transferencia?')">Cancelar</a>{% endif %}
+      </td>
+    </tr>{% empty %}<tr><td colspan="7" class="text-center py-4 text-muted">Sin transferencias</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

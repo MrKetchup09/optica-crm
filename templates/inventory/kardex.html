@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Kardex{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-list-alt me-2"></i>Kardex de Inventario</h1></div>
+  <div class="d-flex gap-2">
+    <form class="d-flex gap-2" method="get">
+      <select name="product" class="form-select form-select-sm" style="width:auto;">
+        <option value="">Todos los productos</option>
+        {% for p in products %}<option value="{{ p.pk }}" {% if selected_product == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.code }} - {{ p.name }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-filter"></i></button>
+    </form>
+    <a href="{% url 'inventory:stock_adjust' %}" class="btn btn-warning btn-sm"><i class="fas fa-plus me-2"></i>Ajuste</a>
+  </div>
+</div>
+<div class="crm-table">
+  <div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Ant.</th><th>Post.</th><th>Referencia</th><th>Usuario</th></tr></thead>
+    <tbody>{% for m in movements %}<tr>
+      <td><small>{{ m.created_at|date:"d/m/Y H:i" }}</small></td>
+      <td><strong>{{ m.product.name }}</strong><br><small class="text-muted">{{ m.branch.name }}</small></td>
+      <td>
+        <span class="badge bg-{% if m.movement_type == 'in' or m.movement_type == 'transfer_in' %}success{% elif m.movement_type == 'out' or m.movement_type == 'sale' or m.movement_type == 'transfer_out' %}danger{% else %}warning{% endif %}">
+          {{ m.get_movement_type_display }}
+        </span>
+      </td>
+      <td class="fw-bold {% if m.movement_type in 'in,transfer_in' %}text-success{% else %}text-danger{% endif %}">
+        {% if m.movement_type == 'in' or m.movement_type == 'transfer_in' %}+{% else %}-{% endif %}{{ m.quantity }}
+      </td>
+      <td>{{ m.quantity_before }}</td>
+      <td class="fw-semibold">{{ m.quantity_after }}</td>
+      <td><small>{{ m.reference|default:"-" }}</small></td>
+      <td><small>{{ m.user.get_full_name|default:"-" }}</small></td>
+    </tr>{% empty %}<tr><td colspan="8" class="text-center py-4 text-muted">Sin movimientos</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

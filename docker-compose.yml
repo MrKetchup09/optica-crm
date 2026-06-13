@@ -1,0 +1,87 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: optica_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-optica_crm}
+      POSTGRES_USER: ${DB_USER:-optica_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-optica_secure_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - optica_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-optica_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: optica_web
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+      - ./logs:/app/logs
+    networks:
+      - optica_net
+    command: >
+      sh -c "python manage.py makemigrations --noinput &&
+             python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput --clear &&
+             python manage.py create_superuser_if_none &&
+             echo 'Static files collected successfully' &&
+             gunicorn optica_crm.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
+
+  nginx:
+    image: nginx:alpine
+    container_name: optica_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - static_data:/app/staticfiles:ro
+      - media_data:/app/media:ro
+    depends_on:
+      - web
+    networks:
+      - optica_net
+
+  backup:
+    image: postgres:16-alpine
+    container_name: optica_backup
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:-optica_secure_password}
+    volumes:
+      - backups:/backups
+      - ./scripts/backup.sh:/backup.sh:ro
+    depends_on:
+      - db
+    networks:
+      - optica_net
+    entrypoint: >
+      sh -c "while true; do
+        pg_dump -h db -U ${DB_USER:-optica_user} ${DB_NAME:-optica_crm} > /backups/backup_$$(date +%Y%m%d_%H%M%S).sql;
+        find /backups -name '*.sql' -mtime +7 -delete;
+        sleep 86400;
+      done"
+
+volumes:
+  postgres_data:
+  media_data:
+  static_data:
+  backups:
+
+networks:
+  optica_net:
+    driver: bridge

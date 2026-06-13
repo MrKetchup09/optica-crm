@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% if site_settings %}{{ site_settings.company_name }}{% else %}Óptica CRM{% endif %}{%
+        endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% if site_settings %}
+    <style>
+        :root {
+            --bs-primary: {
+                    {
+                    site_settings.primary_color
+                }
+            }
+
+            ;
+
+            --color-primary: {
+                    {
+                    site_settings.primary_color
+                }
+            }
+
+            ;
+
+            --color-secondary: {
+                    {
+                    site_settings.secondary_color
+                }
+            }
+
+            ;
+
+            --color-accent: {
+                    {
+                    site_settings.accent_color
+                }
+            }
+
+            ;
+        }
+
+        .navbar,
+        .sidebar {
+            background: {
+                    {
+                    site_settings.primary_color
+                }
+            }
+
+            !important;
+        }
+
+        .btn-primary {
+            background: {
+                    {
+                    site_settings.primary_color
+                }
+            }
+
+            ;
+
+            border-color: {
+                    {
+                    site_settings.primary_color
+                }
+            }
+
+            ;
+        }
+    </style>
+    {% endif %}
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="crm-body">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark navbar-expand-lg crm-navbar px-3">
+        <a class="navbar-brand fw-bold" href="{% url 'dashboard:index' %}">
+            {% if site_settings and site_settings.logo %}
+            <img src="{{ site_settings.logo.url }}" height="32" alt="Logo">
+            {% else %}
+            <i class="fas fa-eye me-2"></i>{% if site_settings %}{{ site_settings.company_name }}{% else %}Óptica CRM{%
+            endif %}
+            {% endif %}
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav ms-auto align-items-center">
+                {% if current_branch %}
+                <li class="nav-item">
+                    <span class="nav-link text-warning"><i class="fas fa-building me-1"></i>{{ current_branch.name
+                        }}</span>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-1"></i>{{ request.user.get_full_name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i
+                                    class="fas fa-id-card me-2"></i>Mi perfil</a></li>
+                        {% if request.user.is_admin_general %}
+                        <li><a class="dropdown-item" href="{% url 'settings_app:settings' %}"><i
+                                    class="fas fa-cog me-2"></i>Configuración</a></li>
+                        {% endif %}
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i
+                                    class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="crm-wrapper">
+        <!-- Sidebar -->
+        <aside class="crm-sidebar">
+            <nav class="sidebar-nav">
+                <a href="{% url 'dashboard:index' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+                </a>
+                <div class="sidebar-section">GESTIÓN</div>
+                <a href="{% url 'customers:customer_list' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'customers' %}active{% endif %}">
+                    <i class="fas fa-users"></i><span>Clientes</span>
+                </a>
+                <a href="{% url 'appointments:appointment_list' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'appointments' %}active{% endif %}">
+                    <i class="fas fa-calendar-alt"></i><span>Citas</span>
+                </a>
+                <a href="{% url 'optometry:exam_create' 0 %}" class="sidebar-link" onclick="return false;"
+                    style="display:none"></a>
+                <div class="sidebar-section">VENTAS</div>
+                <a href="{% url 'sales:pos' %}" class="sidebar-link {% if 'pos' in request.path %}active{% endif %}">
+                    <i class="fas fa-cash-register"></i><span>Punto de Venta</span>
+                </a>
+                <a href="{% url 'sales:sale_list' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'sales' and 'pos' not in request.path %}active{% endif %}">
+                    <i class="fas fa-shopping-cart"></i><span>Ventas</span>
+                </a>
+                <a href="{% url 'billing:invoice_list' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'billing' %}active{% endif %}">
+                    <i class="fas fa-file-invoice-dollar"></i><span>Facturación</span>
+                </a>
+                <div class="sidebar-section">INVENTARIO</div>
+                <a href="{% url 'inventory:product_list' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'inventory' and 'kardex' not in request.path and 'transfer' not in request.path %}active{% endif %}">
+                    <i class="fas fa-box-open"></i><span>Productos</span>
+                </a>
+                <a href="{% url 'inventory:kardex' %}"
+                    class="sidebar-link {% if 'kardex' in request.path %}active{% endif %}">
+                    <i class="fas fa-list-alt"></i><span>Kardex</span>
+                </a>
+                <a href="{% url 'inventory:transfer_list' %}"
+                    class="sidebar-link {% if 'transfer' in request.path %}active{% endif %}">
+                    <i class="fas fa-exchange-alt"></i><span>Transferencias</span>
+                </a>
+                <div class="sidebar-section">REPORTES</div>
+                <a href="{% url 'reports:sales' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+                    <i class="fas fa-chart-bar"></i><span>Reportes</span>
+                </a>
+                {% if request.user.is_branch_admin %}
+                <div class="sidebar-section">ADMIN</div>
+                <a href="{% url 'branches:branch_list' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'branches' %}active{% endif %}">
+                    <i class="fas fa-store"></i><span>Sucursales</span>
+                </a>
+                <a href="{% url 'accounts:user_list' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'accounts' and 'usuario' in request.path %}active{% endif %}">
+                    <i class="fas fa-user-cog"></i><span>Usuarios</span>
+                </a>
+                {% endif %}
+                {% if request.user.is_admin_general %}
+                <a href="{% url 'audit:audit_log' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}">
+                    <i class="fas fa-shield-alt"></i><span>Auditoría</span>
+                </a>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <!-- Main content -->
+        <main class="crm-main">
+            {% if messages %}
+            <div class="messages-container">
+                {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

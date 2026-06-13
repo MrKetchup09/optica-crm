@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-calendar-plus me-2"></i>{{ title }}</h1>
+  <a href="{% url 'appointments:appointment_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+</div>
+<div class="form-card" style="max-width:600px;">
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="row g-3">
+      <div class="col-12"><label class="form-label fw-semibold">Cliente *</label>{{ form.customer }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Fecha *</label>{{ form.date }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Hora *</label>{{ form.time }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Optometrista</label>{{ form.optometrist }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Sucursal *</label>{{ form.branch }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Duracion (min)</label>{{ form.duration_minutes }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Motivo</label>{{ form.reason }}</div>
+      <div class="col-12"><label class="form-label fw-semibold">Notas</label>{{ form.notes }}</div>
+      {% if appointment %}
+      <div class="col-12">
+        <div class="form-section-title">Cambiar Estado</div>
+        <form method="post" action="{% url 'appointments:appointment_status' appointment.pk %}" class="d-inline">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button name="status" value="confirmed" class="btn btn-success btn-sm">Confirmar</button>
+            <button name="status" value="attended" class="btn btn-primary btn-sm">Atendida</button>
+            <button name="status" value="cancelled" class="btn btn-danger btn-sm">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar</button>
+      <a href="{% url 'appointments:appointment_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

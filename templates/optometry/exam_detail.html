@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Examen Visual{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-eye me-2"></i>Examen Visual</h1>
+    <p class="text-muted mb-0 small">{{ exam.customer.get_full_name }} &mdash; {{ exam.date }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'customers:customer_detail' exam.customer.pk %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+    <button onclick="window.print()" class="btn btn-outline-primary"><i class="fas fa-print me-2"></i>Imprimir</button>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="form-card">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-section-title">Ojo Derecho (OD)</div>
+          <table class="table table-sm table-bordered">
+            <tr><th>Esfera</th><td>{{ exam.od_sphere|default:"-" }}</td></tr>
+            <tr><th>Cilindro</th><td>{{ exam.od_cylinder|default:"-" }}</td></tr>
+            <tr><th>Eje</th><td>{{ exam.od_axis|default:"-" }}</td></tr>
+            <tr><th>ADD</th><td>{{ exam.od_add|default:"-" }}</td></tr>
+            <tr><th>AV SC</th><td>{{ exam.od_va_sc|default:"-" }}</td></tr>
+            <tr><th>AV CC</th><td>{{ exam.od_va_cc|default:"-" }}</td></tr>
+          </table>
+        </div>
+        <div class="col-md-6">
+          <div class="form-section-title">Ojo Izquierdo (OI)</div>
+          <table class="table table-sm table-bordered">
+            <tr><th>Esfera</th><td>{{ exam.oi_sphere|default:"-" }}</td></tr>
+            <tr><th>Cilindro</th><td>{{ exam.oi_cylinder|default:"-" }}</td></tr>
+            <tr><th>Eje</th><td>{{ exam.oi_axis|default:"-" }}</td></tr>
+            <tr><th>ADD</th><td>{{ exam.oi_add|default:"-" }}</td></tr>
+            <tr><th>AV SC</th><td>{{ exam.oi_va_sc|default:"-" }}</td></tr>
+            <tr><th>AV CC</th><td>{{ exam.oi_va_cc|default:"-" }}</td></tr>
+          </table>
+        </div>
+      </div>
+      {% if exam.diagnosis %}<div class="mt-3"><strong>Diagnostico:</strong><p class="mb-0">{{ exam.diagnosis }}</p></div>{% endif %}
+      {% if exam.treatment %}<div class="mt-3"><strong>Tratamiento:</strong><p class="mb-0">{{ exam.treatment }}</p></div>{% endif %}
+      {% if exam.notes %}<div class="mt-3"><strong>Notas:</strong><p class="mb-0 text-muted">{{ exam.notes }}</p></div>{% endif %}
+      {% if exam.next_visit %}<div class="mt-3"><strong>Proxima visita:</strong> {{ exam.next_visit }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="form-card">
+      <div class="form-section-title">Informacion</div>
+      <dl class="row mb-0">
+        <dt class="col-6 small">Fecha:</dt><dd class="col-6">{{ exam.date }}</dd>
+        <dt class="col-6 small">Optometrista:</dt><dd class="col-6">{{ exam.optometrist.get_full_name|default:"-" }}</dd>
+        <dt class="col-6 small">Sucursal:</dt><dd class="col-6">{{ exam.branch.name|default:"-" }}</dd>
+      </dl>
+      {% if exam.attachments.exists %}
+      <hr><div class="form-section-title">Adjuntos</div>
+      {% for att in exam.attachments.all %}
+        <a href="{{ att.file.url }}" target="_blank" class="d-block mb-1 small"><i class="fas fa-paperclip me-1"></i>{{ att.description|default:att.file.name }}</a>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

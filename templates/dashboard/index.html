@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h1><p class="text-muted mb-0 small">Resumen general</p></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card"><div class="d-flex align-items-center gap-3">
+    <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="fas fa-shopping-cart"></i></div>
+    <div><div class="stat-value">${{ sales_today_total|floatformat:2 }}</div><div class="stat-label">Ventas Hoy</div><small class="text-muted">{{ sales_today_count }} trans.</small></div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><div class="d-flex align-items-center gap-3">
+    <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="fas fa-chart-line"></i></div>
+    <div><div class="stat-value">${{ sales_month_total|floatformat:2 }}</div><div class="stat-label">Ventas Mes</div></div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><div class="d-flex align-items-center gap-3">
+    <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="fas fa-users"></i></div>
+    <div><div class="stat-value">{{ customers_total }}</div><div class="stat-label">Clientes</div></div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><div class="d-flex align-items-center gap-3">
+    <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fas fa-calendar-check"></i></div>
+    <div><div class="stat-value">{{ appointments_today }}</div><div class="stat-label">Citas Hoy</div>{% if low_stock > 0 %}<small class="text-danger">{{ low_stock }} bajo stock</small>{% endif %}</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="crm-table">
+      <div class="d-flex align-items-center justify-content-between p-3"><h6 class="fw-bold mb-0"><i class="fas fa-receipt me-2"></i>Ventas Recientes</h6><a href="{% url 'sales:sale_list' %}" class="btn btn-sm btn-outline-primary">Ver todas</a></div>
+      <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>N Venta</th><th>Cliente</th><th>Total</th><th>Hora</th></tr></thead>
+        <tbody>{% for sale in recent_sales %}<tr>
+          <td><a href="{% url 'sales:sale_detail' sale.pk %}" class="fw-semibold text-decoration-none">{{ sale.sale_number }}</a></td>
+          <td>{{ sale.customer.get_full_name }}</td><td class="fw-bold text-success">${{ sale.total|floatformat:2 }}</td>
+          <td><small class="text-muted">{{ sale.created_at|time:"H:i" }}</small></td>
+        </tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-3">Sin ventas hoy</td></tr>{% endfor %}</tbody>
+      </table></div></div></div>
+  <div class="col-md-5">
+    <div class="crm-table">
+      <div class="d-flex align-items-center justify-content-between p-3"><h6 class="fw-bold mb-0"><i class="fas fa-calendar-alt me-2"></i>Citas de Hoy</h6><a href="{% url 'appointments:appointment_create' %}" class="btn btn-sm btn-outline-info">+ Nueva</a></div>
+      <div class="p-3">{% for appt in today_appointments %}
+        <div class="d-flex align-items-center gap-2 py-2 border-bottom">
+          <span class="badge bg-{% if appt.status == 'confirmed' %}success{% elif appt.status == 'attended' %}primary{% elif appt.status == 'cancelled' %}danger{% else %}warning{% endif %}">{{ appt.time|time:"H:i" }}</span>
+          <div><div class="fw-semibold" style="font-size:.9rem;">{{ appt.customer.get_full_name }}</div><small class="text-muted">{{ appt.reason|default:"Consulta" }}</small></div>
+        </div>
+      {% empty %}<p class="text-muted text-center py-3 mb-0">Sin citas hoy</p>{% endfor %}</div>
+    </div></div>
+</div>
+{% endblock %}

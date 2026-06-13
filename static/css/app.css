@@ -1,0 +1,258 @@
+:root {
+  --color-primary: #2c3e50;
+  --color-secondary: #3498db;
+  --color-accent: #e74c3c;
+  --sidebar-width: 230px;
+  --navbar-height: 56px;
+}
+
+body.crm-body {
+  background: #f0f2f5;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.crm-navbar {
+  background: var(--color-primary) !important;
+  height: var(--navbar-height);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+
+.crm-wrapper {
+  display: flex;
+  padding-top: var(--navbar-height);
+  min-height: 100vh;
+}
+
+.crm-sidebar {
+  width: var(--sidebar-width);
+  background: var(--color-primary);
+  min-height: calc(100vh - var(--navbar-height));
+  position: fixed;
+  top: var(--navbar-height);
+  left: 0;
+  overflow-y: auto;
+  z-index: 900;
+}
+
+.sidebar-nav {
+  padding: 1rem 0;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  color: rgba(255, 255, 255, .75);
+  text-decoration: none;
+  transition: all .2s;
+  font-size: .9rem;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  border-left-color: var(--color-secondary);
+}
+
+.sidebar-link i {
+  width: 18px;
+  text-align: center;
+}
+
+.sidebar-section {
+  padding: 12px 20px 4px;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, .4);
+  text-transform: uppercase;
+}
+
+.crm-main {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  padding: 24px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  border: 1px solid #e9ecef;
+}
+
+.stat-card .stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.stat-card .stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #2d3436;
+}
+
+.stat-card .stat-label {
+  font-size: .8rem;
+  color: #636e72;
+  text-transform: uppercase;
+}
+
+.page-header {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2d3436;
+  margin: 0;
+}
+
+.crm-table {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+  overflow: hidden;
+}
+
+.crm-table table {
+  margin: 0;
+}
+
+.crm-table thead th {
+  background: var(--color-primary);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  border: none;
+  padding: 12px 16px;
+}
+
+.crm-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.form-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+}
+
+.form-section-title {
+  font-size: .85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-secondary);
+  padding-bottom: 6px;
+  margin-bottom: 16px;
+}
+
+.pos-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  height: calc(100vh - 120px);
+}
+
+.pos-products,
+.pos-cart {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.pos-cart {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card {
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all .2s;
+  margin-bottom: 6px;
+}
+
+.product-card:hover {
+  border-color: var(--color-secondary);
+  background: #f0f7ff;
+}
+
+.messages-container {
+  margin-bottom: 16px;
+}
+
+.alert {
+  border-radius: 8px;
+  border: none;
+}
+
+.alert-success {
+  background: #d4edda;
+  color: #155724;
+}
+
+.alert-danger {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+@media (max-width:768px) {
+  .crm-sidebar {
+    display: none;
+  }
+
+  .crm-main {
+    margin-left: 0;
+  }
+
+  .pos-wrapper {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+
+  .crm-navbar,
+  .crm-sidebar {
+    display: none;
+  }
+
+  .crm-main {
+    margin-left: 0;
+    padding: 0;
+  }
+}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Auditoria{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-shield-alt me-2"></i>Registro de Auditoria</h1>
+</div>
+<ul class="nav nav-tabs mb-3" id="auditTabs">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabSystem">Acciones del Sistema</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLogin">Accesos</button></li>
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tabSystem">
+    <div class="crm-table">
+      <div class="table-responsive"><table class="table table-hover mb-0 table-sm">
+        <thead><tr><th>Fecha/Hora</th><th>Usuario</th><th>Accion</th><th>Ruta</th><th>Modelo</th><th>IP</th><th>Sucursal</th></tr></thead>
+        <tbody>{% for log in logs %}<tr>
+          <td><small>{{ log.timestamp|date:"d/m/Y H:i:s" }}</small></td>
+          <td><small>{{ log.user.get_full_name|default:"-" }}</small></td>
+          <td><span class="badge bg-{% if log.action == 'DELETE' %}danger{% elif log.action == 'POST' %}warning{% else %}info{% endif %} bg-opacity-75">{{ log.action }}</span></td>
+          <td><small class="font-monospace">{{ log.path|truncatechars:50 }}</small></td>
+          <td><small>{{ log.model_name|default:"-" }}</small></td>
+          <td><small>{{ log.ip_address|default:"-" }}</small></td>
+          <td><small>{{ log.branch.name|default:"-" }}</small></td>
+        </tr>{% empty %}<tr><td colspan="7" class="text-center py-4 text-muted">Sin registros</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="tabLogin">
+    <div class="crm-table">
+      <div class="table-responsive"><table class="table table-hover mb-0 table-sm">
+        <thead><tr><th>Fecha/Hora</th><th>Usuario</th><th>Accion</th><th>IP</th><th>Sucursal</th></tr></thead>
+        <tbody>{% for log in login_logs %}<tr>
+          <td><small>{{ log.timestamp|date:"d/m/Y H:i:s" }}</small></td>
+          <td><small>{{ log.user.get_full_name }}</small></td>
+          <td><span class="badge bg-{% if log.action == 'login' %}success{% elif log.action == 'logout' %}secondary{% else %}danger{% endif %}">{{ log.action|upper }}</span></td>
+          <td><small>{{ log.ip_address|default:"-" }}</small></td>
+          <td><small>{{ log.branch.name|default:"-" }}</small></td>
+        </tr>{% empty %}<tr><td colspan="5" class="text-center py-4 text-muted">Sin registros</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

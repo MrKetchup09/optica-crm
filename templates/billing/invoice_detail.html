@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Factura {{ invoice.invoice_number }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-file-invoice me-2"></i>{{ invoice.invoice_number }}</h1>
+    <p class="text-muted mb-0 small">{{ invoice.created_at|date:"d/m/Y H:i" }} &mdash; Emitida por {{ invoice.issued_by.get_full_name }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'billing:invoice_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+    {% if invoice.pdf_file %}
+    <a href="{% url 'billing:invoice_pdf' invoice.pk %}" target="_blank" class="btn btn-danger"><i class="fas fa-file-pdf me-2"></i>Ver PDF</a>
+    {% endif %}
+    <button onclick="window.print()" class="btn btn-outline-primary"><i class="fas fa-print me-2"></i>Imprimir</button>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="form-card">
+      <div class="row mb-3">
+        <div class="col-6">
+          {% if site_settings and site_settings.logo_print %}
+          <img src="{{ site_settings.logo_print.url }}" height="60" alt="Logo" class="mb-2"><br>
+          {% elif site_settings %}<h5 class="fw-bold">{{ site_settings.company_name }}</h5>{% endif %}
+          {% if site_settings %}<small class="text-muted d-block">{{ site_settings.address }}</small>
+          <small class="text-muted d-block">{{ site_settings.phone }} | {{ site_settings.email }}</small>
+          <small class="text-muted d-block">RUC: {{ site_settings.ruc }}</small>{% endif %}
+        </div>
+        <div class="col-6 text-end">
+          <h4 class="fw-bold">FACTURA</h4>
+          <div class="fs-5 fw-bold text-primary">{{ invoice.invoice_number }}</div>
+          <small class="text-muted">{{ invoice.created_at|date:"d/m/Y" }}</small><br>
+          <small class="text-muted">{{ invoice.branch.name }}</small>
+        </div>
+      </div>
+      <hr>
+      <div class="mb-3">
+        <strong>Cliente:</strong> {{ invoice.customer.get_full_name }}<br>
+        <small class="text-muted">{{ invoice.customer.get_doc_type_display }}: {{ invoice.customer.doc_number }}{% if invoice.customer.phone %} | Tel: {{ invoice.customer.phone }}{% endif %}</small>
+      </div>
+      <table class="table table-sm">
+        <thead class="table-dark"><tr><th>Cod</th><th>Descripcion</th><th class="text-end">Cant</th><th class="text-end">P.Unit</th><th class="text-end">Desc%</th><th class="text-end">IVA%</th><th class="text-end">Total</th></tr></thead>
+        <tbody>{% for item in invoice.sale.items.all %}<tr>
+          <td><code>{{ item.product.code }}</code></td>
+          <td>{{ item.product.name }}</td>
+          <td class="text-end">{{ item.quantity }}</td>
+          <td class="text-end">${{ item.unit_price|floatformat:2 }}</td>
+          <td class="text-end">{{ item.discount_pct }}%</td>
+          <td class="text-end">{{ item.tax_rate }}%</td>
+          <td class="text-end fw-bold">${{ item.total_with_tax|floatformat:2 }}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
+      <div class="text-end">
+        <div class="small text-muted">Subtotal: ${{ invoice.subtotal|floatformat:2 }}</div>
+        {% if invoice.discount > 0 %}<div class="small text-danger">Descuento: -${{ invoice.discount|floatformat:2 }}</div>{% endif %}
+        <div class="small text-muted">IVA: ${{ invoice.tax|floatformat:2 }}</div>
+        <div class="fw-bold fs-4 text-success">TOTAL: ${{ invoice.total|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="form-card text-center">
+      {% if invoice.qr_code %}<img src="{{ invoice.qr_code.url }}" class="img-fluid mb-3" style="max-width:160px;" alt="QR">{% endif %}
+      <div class="small text-muted">{{ invoice.invoice_number }}</div>
+      {% if invoice.is_void %}<div class="alert alert-danger mt-3 mb-0 py-2">FACTURA ANULADA</div>{% endif %}
+    </div>
+    <div class="form-card mt-3">
+      <div class="form-section-title">Venta Asociada</div>
+      <a href="{% url 'sales:sale_detail' invoice.sale.pk %}" class="btn btn-outline-primary btn-sm w-100">
+        <i class="fas fa-receipt me-2"></i>{{ invoice.sale.sale_number }}
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

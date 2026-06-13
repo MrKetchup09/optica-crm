@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Ventas{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-shopping-cart me-2"></i>Ventas</h1>
+  <a href="{% url 'sales:pos' %}" class="btn btn-primary"><i class="fas fa-cash-register me-2"></i>Nueva Venta (POS)</a>
+</div>
+<div class="crm-table">
+  <div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>N Venta</th><th>Fecha</th><th>Cliente</th><th>Sucursal</th><th>Vendedor</th><th>Total</th><th>Pago</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>{% for s in sales %}<tr>
+      <td><a href="{% url 'sales:sale_detail' s.pk %}" class="fw-semibold text-decoration-none">{{ s.sale_number }}</a></td>
+      <td><small>{{ s.created_at|date:"d/m/Y H:i" }}</small></td>
+      <td>{{ s.customer.get_full_name }}</td>
+      <td><small>{{ s.branch.name }}</small></td>
+      <td><small>{{ s.seller.get_full_name }}</small></td>
+      <td class="fw-bold text-success">${{ s.total|floatformat:2 }}</td>
+      <td><small>{{ s.get_payment_method_display }}</small></td>
+      <td><span class="badge bg-{% if s.status == 'completed' %}success{% elif s.status == 'cancelled' %}danger{% else %}warning{% endif %}">{{ s.get_status_display }}</span></td>
+      <td>
+        <a href="{% url 'sales:sale_detail' s.pk %}" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a>
+        {% if s.status == 'completed' %}
+          {% if not s.invoice %}<a href="{% url 'billing:generate_invoice' s.pk %}" class="btn btn-sm btn-outline-success" title="Generar Factura"><i class="fas fa-file-invoice"></i></a>
+          {% else %}<a href="{% url 'billing:invoice_detail' s.invoice.pk %}" class="btn btn-sm btn-outline-primary" title="Ver Factura"><i class="fas fa-receipt"></i></a>{% endif %}
+        {% endif %}
+      </td>
+    </tr>{% empty %}<tr><td colspan="9" class="text-center py-4 text-muted">Sin ventas registradas</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

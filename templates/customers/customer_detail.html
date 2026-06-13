@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.get_full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-user me-2"></i>{{ customer.get_full_name }}</h1>
+    <p class="text-muted mb-0 small">{{ customer.get_doc_type_display }}: {{ customer.doc_number }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'optometry:exam_create' customer.pk %}" class="btn btn-success"><i class="fas fa-eye-dropper me-2"></i>Nuevo Examen</a>
+    <a href="{% url 'appointments:appointment_create' %}?customer={{ customer.pk }}" class="btn btn-info text-white"><i class="fas fa-calendar-plus me-2"></i>Nueva Cita</a>
+    <a href="{% url 'customers:customer_update' customer.pk %}" class="btn btn-outline-secondary"><i class="fas fa-edit me-2"></i>Editar</a>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="form-card">
+      <h6 class="form-section-title">Datos Personales</h6>
+      <dl class="row mb-0">
+        <dt class="col-5 small">Telefono:</dt><dd class="col-7">{{ customer.phone|default:"-" }}</dd>
+        <dt class="col-5 small">Correo:</dt><dd class="col-7">{{ customer.email|default:"-" }}</dd>
+        <dt class="col-5 small">Direccion:</dt><dd class="col-7">{{ customer.address|default:"-" }}</dd>
+        <dt class="col-5 small">Nacimiento:</dt><dd class="col-7">{{ customer.birth_date|default:"-" }}</dd>
+        <dt class="col-5 small">Sucursal:</dt><dd class="col-7">{{ customer.branch.name|default:"-" }}</dd>
+      </dl>
+      {% if customer.notes %}<hr><small class="text-muted">{{ customer.notes }}</small>{% endif %}
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="crm-table">
+      <div class="p-3 border-bottom"><h6 class="fw-bold mb-0"><i class="fas fa-history me-2"></i>Historial de Examenes Visuales</h6></div>
+      {% for exam in exams %}
+      <div class="p-3 border-bottom">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <strong>{{ exam.date }}</strong>
+            {% if exam.optometrist %}<small class="text-muted ms-2">por {{ exam.optometrist.get_full_name }}</small>{% endif %}
+            {% if exam.diagnosis %}<p class="mb-1 small"><strong>Dx:</strong> {{ exam.diagnosis }}</p>{% endif %}
+          </div>
+          <a href="{% url 'optometry:exam_detail' exam.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
+        </div>
+        <div class="row mt-2">
+          <div class="col-6"><small class="badge bg-light text-dark border">OD: Esf {{ exam.od_sphere|default:"-" }} Cil {{ exam.od_cylinder|default:"-" }} Eje {{ exam.od_axis|default:"-" }}</small></div>
+          <div class="col-6"><small class="badge bg-light text-dark border">OI: Esf {{ exam.oi_sphere|default:"-" }} Cil {{ exam.oi_cylinder|default:"-" }} Eje {{ exam.oi_axis|default:"-" }}</small></div>
+        </div>
+      </div>
+      {% empty %}<div class="p-4 text-center text-muted">Sin examenes registrados</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
